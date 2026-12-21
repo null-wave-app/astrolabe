@@ -1,0 +1,38 @@
+<style>
+:root{color-scheme:dark light;font:14px system-ui}body{margin:20px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:.65em;border-bottom:1px solid #8886;overflow-wrap:anywhere}tr.changed{background:#eaa62832}h2{font-size:16px}
+</style>
+<h2>PSD / PSB ヘッダー</h2>
+<div id="result">読み込み中…</div>
+<script>
+(async () => {
+  const result = document.getElementById("result");
+  const ctx = await window.astrolabe.ready;
+  const files = ctx.mode === "preview" ? [ctx.modified] : [ctx.original, ctx.modified];
+  async function inspect(file) {
+    if (!file) return null;
+    const view = new DataView(await file.readBytes());
+    if (view.byteLength < 26 || view.getUint32(0) !== 0x38425053 || ![1,2].includes(view.getUint16(4))) {
+      throw new Error("PSD / PSB ヘッダーが見つかりません。");
+    }
+    const mode = view.getUint16(24);
+    return [file.name, view.getUint16(4) === 1 ? "PSD" : "PSB", view.getUint32(18),
+      view.getUint32(14), view.getUint16(12), view.getUint16(22),
+      ({0:"Bitmap",1:"Gray",2:"Indexed",3:"RGB",4:"CMYK",7:"Multichannel",8:"Duotone",9:"Lab"})[mode] ?? mode, file.size];
+  }
+  const values = await Promise.all(files.map(inspect));
+  const table = document.createElement("table");
+  function row(label, cells, header = false) {
+    const tr = table.insertRow();
+    if (!header && cells.length === 2 && cells[0] !== cells[1]) tr.className = "changed";
+    for (const value of [label, ...cells]) {
+      const cell = document.createElement(header || !tr.cells.length ? "th" : "td");
+      cell.textContent = value ?? "—";
+      tr.appendChild(cell);
+    }
+  }
+  row("項目", files.length === 2 ? ["変更前","変更後"] : ["値"], true);
+  ["名前","形式","幅 (px)","高さ (px)","チャンネル数","ビット深度","カラーモード","サイズ (bytes)"]
+    .forEach((name,i) => row(name, values.map(v => v?.[i])));
+  result.replaceChildren(table);
+})().catch(err => { document.getElementById("result").textContent = err.message; });
+</script>

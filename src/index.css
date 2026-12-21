@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+/* DaisyUI v5, Tailwind v4 plugin syntax. All built-in themes are enabled so the
+   Settings theme picker can preview/switch any of them. `dark` stays the app
+   default + prefers-dark fallback (also enforced at runtime by initTheme()). */
+@plugin "daisyui" {
+  themes: all;
+}
+
+/* Astrolabe — ブランドテーマ。DaisyUI "night" の夜空ネイビーをベースに、
+   星のクリーム/ゴールドを primary、Aldebaran のアンバーを accent に。
+   color-scheme: dark なので Monaco は auto-vs → vs-dark に追従する。
+   ※色値は第一稿。実機で微調整可。 */
+@plugin "daisyui/theme" {
+  name: "astrolabe";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+
+  --color-base-100: oklch(20% 0.04 262);
+  --color-base-200: oklch(17% 0.038 262);
+  --color-base-300: oklch(14% 0.035 262);
+  --color-base-content: oklch(90% 0.015 85);
+
+  --color-primary: oklch(86% 0.11 86);
+  --color-primary-content: oklch(22% 0.04 262);
+
+  --color-secondary: oklch(72% 0.09 240);
+  --color-secondary-content: oklch(18% 0.04 262);
+
+  --color-accent: oklch(76% 0.14 58);
+  --color-accent-content: oklch(20% 0.05 40);
+
+  --color-neutral: oklch(28% 0.035 262);
+  --color-neutral-content: oklch(88% 0.02 88);
+
+  --color-info: oklch(72% 0.11 232);
+  --color-info-content: oklch(18% 0.04 232);
+  --color-success: oklch(76% 0.13 165);
+  --color-success-content: oklch(18% 0.04 165);
+  --color-warning: oklch(83% 0.13 82);
+  --color-warning-content: oklch(22% 0.05 82);
+  /* 夜空テーマで浮かないよう、エラーは赤ではなく星雲の青寄り紫に（世界観を壊さない）。 */
+  --color-error: oklch(0.69 0.14 300.69);
+  --color-error-content: oklch(0.2 0.05 300);
+
+  --radius-selector: 0.25rem;
+  --radius-field: 0.375rem;
+  --radius-box: 0.5rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+/* WebView zoom scales all content. Keep layout measurements in CSS pixels. */
+:root {
+  font-size: 16px;
+}
+
+/* ルートドキュメント自体はスクロールさせない。フレームレスのアプリシェルは
+   ビューポート高さぴったりに固定し、実際のスクロールはアプリ内の各パネル
+   （それぞれ overflow-y-auto 等を明示的に持つ）だけが行う。
+   overscroll-behavior:none でトラックパッドのオーバースクロール（ウィンドウ全体が
+   バウンド/スクロールしてしまう挙動）も抑止する。 */
+html,
+body {
+  overscroll-behavior: none;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+/* 横スクロールは残しつつスクロールバーだけ隠す（トップの repo タブ帯など）。
+   固定高さの帯にスクロールバーが出ると、その分タブが縦に潰れて見えるため。 */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* DaisyUI の --radius-field はテーマ次第でかなり大きくなる（cupcake 等の「丸い」
+   テーマ）。大きめの入力欄・テキストエリアではこれをそのまま使うと角丸が膨らみすぎて
+   見えるので、固定値に丸め込む。テーマの radius トークンを追わないよう !important。 */
+.field-radius-cap {
+  border-radius: 0.5rem !important;
+}
+
+/* 選択中の行を示す共通スタイル（グラフ行・ファイル行・サイドバー行で共用）。
+   実 border ではなく inset box-shadow でアクセントバーを描くため、
+   - レイアウト幅に影響しない（選択/非選択でテキスト位置がずれない）
+   - 隣接する行の border と重なって「太い二重線」に見えることがない
+   - 幅はテーマの --border トークンを一切参照しない固定 3px
+   なテーマ非依存の見た目になる。背景は primary の薄い塗り。 */
+.row-selected {
+  background-color: color-mix(in oklch, var(--color-primary) 18%, transparent);
+  box-shadow: inset 3px 0 0 0 var(--color-primary);
+}
+
+/* 右クリックメニューが開いている行を示す「対象ハイライト」。.row-selected（選択状態）
+   とは独立した情報なので、box-shadow/background ではなく outline を使う
+   （.row-selected の inset box-shadow や hover の背景色と衝突・上書きせず併存できる）。
+   選択色（primary）と紛れないよう accent を使い、破線にして「選択」と見分けやすくする。
+   閉じたら該当行の useContextMenu().isOpen が false に戻り、このクラスも外れる。 */
+.row-context-target {
+  outline: 1px dashed var(--color-accent);
+  outline-offset: -1px;
+}
+
+/* hunk 単位ステージのグリフマージン・マーカー（Monaco の modified エディタ）。
+   各 hunk の先頭変更行に "+" を出し、クリックでその hunk をステージ/アンステージする。
+   MonacoDiffSurface.setHunkGlyphs() が glyphMarginClassName として付与する。 */
+.hunk-stage-glyph {
+  cursor: pointer;
+  color: var(--color-success);
+  font-weight: 700;
+  text-align: center;
+  opacity: 0.75;
+}
+.hunk-stage-glyph::before {
+  content: "+";
+}
+.hunk-stage-glyph:hover {
+  color: var(--color-primary);
+  opacity: 1;
+}
+
+/* マージ競合マーカーのハイライト（EditFileModal の Monaco 手編集）。
+   MonacoDiffSurface.setConflictHighlight() が modified エディタの行に付与する
+   whole-line decoration の className。ours=緑 / theirs=青 / マーカー行=アンバー。
+   テーマ error の紫再マップを避けるため明示 rgba で塗る。 */
+.conflict-ours-line {
+  background-color: rgba(34, 197, 94, 0.15);
+}
+.conflict-theirs-line {
+  background-color: rgba(59, 130, 246, 0.15);
+}
+.conflict-marker-line {
+  background-color: rgba(245, 158, 11, 0.28);
+  font-weight: 600;
+}
+
+/* タイトルバー裏に潜らない中央寄せモーダル: 高さをビューポート -5rem(カスタム
+   タイトルバー分の上下マージン)に制限。中身は内部スクロールで収める。 */
+.modal-box-safe {
+  max-height: calc(100vh - 5rem);
+}
+
+/* ファイル内容検索（Ctrl+Shift+F）のプレビューで、ヒットした行を強調する。
+   MonacoDiffSurface.highlightLine() が付与する whole-line decoration の className。
+   プレビューはフォーカスを持たないので Monaco の「現在行」表示が出ず、
+   カーソルを置くだけではどの行に当たったか分からないため明示的に塗る。
+   テーマによる色の再マップを避けるため明示 rgba を使う（競合ハイライトと同じ方針）。 */
+.astrolabe-hit-line {
+  background-color: rgba(250, 204, 21, 0.25);
+}
+
+@keyframes git-activity-enter {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .git-activity-notice { animation: git-activity-enter 160ms ease-out; }
+}
+
+/* Highlight a region reached by Ctrl+Arrow without moving its layout. */
+[data-workspace-scope][data-workspace-focused] {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}

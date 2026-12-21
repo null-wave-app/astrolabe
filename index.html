@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-theme="astrolabe">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Astrolabe</title>
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script>
+      // Must run immediately before the module entry script. This separates HTML/WebView
+      // navigation from static ESM evaluation (imports execute before main.tsx's body).
+      (() => {
+        const state = (window.__astrolabeStartupTiming ??= {
+          timeOrigin: performance.timeOrigin,
+          marks: {},
+          details: {},
+        });
+        state.marks["html-entry"] = performance.now();
+        performance.mark("astrolabe:html-entry");
+        document.title = `Astrolabe [startup h=${state.marks["html-entry"].toFixed(0)}]`;
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

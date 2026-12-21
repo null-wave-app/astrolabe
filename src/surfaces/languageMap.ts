@@ -1,0 +1,73 @@
+// 拡張子 → Monaco language id の対応。網羅は目指さず主要どころのみ（fallback: plaintext）。
+
+const EXTENSION_TO_LANGUAGE: Record<string, string> = {
+  ts: "typescript",
+  tsx: "typescript",
+  mts: "typescript",
+  cts: "typescript",
+  js: "javascript",
+  jsx: "javascript",
+  mjs: "javascript",
+  cjs: "javascript",
+  json: "json",
+  jsonc: "json",
+  rs: "rust",
+  md: "markdown",
+  markdown: "markdown",
+  css: "css",
+  scss: "scss",
+  less: "less",
+  html: "html",
+  htm: "html",
+  py: "python",
+  toml: "toml",
+  yaml: "yaml",
+  yml: "yaml",
+  sh: "shell",
+  bash: "shell",
+  sql: "sql",
+  go: "go",
+  c: "c",
+  h: "c",
+  cpp: "cpp",
+  cc: "cpp",
+  hpp: "cpp",
+  java: "java",
+  kt: "kotlin",
+  rb: "ruby",
+  php: "php",
+  cs: "csharp",
+  ps1: "powershell",
+  psm1: "powershell",
+  bat: "bat",
+  cmd: "bat",
+  lua: "lua",
+  r: "r",
+  dart: "dart",
+  swift: "swift",
+  scala: "scala",
+  pl: "perl",
+  pm: "perl",
+  m: "objective-c",
+  jl: "julia",
+  clj: "clojure",
+  cljs: "clojure",
+  fs: "fsharp",
+  fsx: "fsharp",
+  ex: "elixir",
+  exs: "elixir",
+  ini: "ini",
+  graphql: "graphql",
+  gql: "graphql",
+  xml: "xml",
+  txt: "plaintext",
+};
+
+/** ファイルパスから Monaco の language id を推測する。分からなければ plaintext。 */
+export function languageFromPath(path: string): string {
+  const base = path.split(/[/\\]/).pop() ?? path;
+  const dotIndex = base.lastIndexOf(".");
+  if (dotIndex <= 0) return "plaintext";
+  const ext = base.slice(dotIndex + 1).toLowerCase();
+  return EXTENSION_TO_LANGUAGE[ext] ?? "plaintext";
+}

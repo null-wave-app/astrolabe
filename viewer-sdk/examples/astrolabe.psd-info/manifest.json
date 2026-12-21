@@ -1,0 +1,8 @@
+{
+  "id": "astrolabe.psd-info",
+  "name": "PSD ヘッダー比較",
+  "apiVersion": 1,
+  "extensions": ["psd", "psb"],
+  "supports": ["preview", "diff"],
+  "entry": "index.html"
+}
